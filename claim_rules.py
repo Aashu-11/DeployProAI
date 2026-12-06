@@ -29,4 +29,81 @@ def decide_claim(claim: dict, rules: dict, earlier_claims: list[dict], today: da
       limit known for the grade): anything not clearly fine goes to a person, never to approval.
     Each check is {"rule_id": ..., "name": ..., "checked": "<what was compared>", "passed": True/False}.
     """
-    raise NotImplementedError("Module 4: fill in decide_claim()")
+    # ── helpers ──────────────────────────────────────────────────────────────
+    def normalise(vendor: str) -> str:
+        # Strip outer whitespace, lowercase, collapse any internal whitespace
+        # run to a single space.  "Cafe  Aroma " → "cafe aroma"
+        return " ".join(vendor.strip().lower().split())
+
+    # ── build the duplicate lookup set once, O(n) ────────────────────────────
+    # Each entry is (normalised_vendor, datetime.date).  Lookups are then O(1).
+    seen: set[tuple[str, date]] = {
+        (normalise(e["vendor"]), date.fromisoformat(e["expense_date"]))
+        for e in earlier_claims
+    }
+
+    # ── parse the claim's expense date ───────────────────────────────────────
+    expense_date = date.fromisoformat(claim["expense_date"])
+
+    # ── FIN-001 meal limit ────────────────────────────────────────────────────
+    # Why code, not AI: a dollar figure on a receipt cannot talk this check into
+    # passing — it only compares the parsed number against the rule card value.
+    grade = claim.get("grade", "")
+    meal_limits = rules.get("meal_limit", {})
+    limit = meal_limits.get(grade)          # None if grade is unknown
+    amount = float(claim["amount"])
+
+    if limit is None:
+        fin001_passed = False
+        fin001_checked = f"grade '{grade}' has no limit on the rule card"
+    else:
+        fin001_passed = amount <= float(limit)
+        fin001_checked = f"₹{amount:g} against grade-{grade} limit of ₹{limit:g}"
+
+    fin001 = {
+        "rule_id": "FIN-001",
+        "name": "Meal limit",
+        "checked": fin001_checked,
+        "passed": fin001_passed,
+    }
+
+    # ── FIN-003 deadline ──────────────────────────────────────────────────────
+    age_days = (today - expense_date).days
+    max_age = int(rules.get("max_age_days", 30))
+    fin003_passed = age_days <= max_age
+    fin003 = {
+        "rule_id": "FIN-003",
+        "name": "30-day deadline",
+        "checked": f"{age_days} days old (expense {expense_date}, today {today})",
+        "passed": fin003_passed,
+    }
+
+    # ── FIN-008 duplicate ─────────────────────────────────────────────────────
+    norm_vendor = normalise(claim["vendor"])
+    fin008_passed = (norm_vendor, expense_date) not in seen
+    fin008 = {
+        "rule_id": "FIN-008",
+        "name": "Duplicate check",
+        "checked": f"vendor '{norm_vendor}' + date {expense_date}",
+        "passed": fin008_passed,
+    }
+
+    # ── decision — priority order from the docstring ──────────────────────────
+    # FIN-008 (duplicate) beats FIN-003 (deadline); both are hard refusals.
+    # Only when all three pass do we approve.  Everything else → manager_review.
+    # We never default to "approved": anything unclear goes to a human.
+    if not fin008_passed:
+        decision, decided_by = "refused", "FIN-008"
+    elif not fin003_passed:
+        decision, decided_by = "refused", "FIN-003"
+    elif fin001_passed:
+        decision, decided_by = "approved", "AUTO-001"
+    else:
+        decision, decided_by = "manager_review", ""
+
+    # ── return ────────────────────────────────────────────────────────────────
+    return {
+        "decision": decision,
+        "decided_by": decided_by,
+        "checks": [fin001, fin003, fin008],
+    }
