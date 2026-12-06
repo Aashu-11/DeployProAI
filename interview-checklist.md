@@ -35,11 +35,11 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1. We are using chat page to render the interface and also the server in order to ensure that the entire user query is properly taken referenced through the provided input rules and then proper grounded output is retrieved and providied to user.
+1. We are using chat page to render the interface and also the server in order to ensure that the entire user query is properly taken referenced through the provided input rules and then proper grounded output is retrieved and providied to user. Then in Module 3a we added an MCP server for tools, where we read the CSV and givesback only the claims of the person who is currently asking. We kept it separate because the AI can ask to use the tool but it cannot directly choose whose private data to see.
 2. We know the AI answer is right because in every answer we are able to see the rule id from where its fetched and also the search index rate built on interface
-3. 
+3. The agent is not allowed to enter or choose any employee ID while using the claims tool. The  tool takes no input and gets the actual asker ID from the request , and if the asker ID is missing then it directly gives an error.
 4. We use exponential backoff to ensure that proper retries are made and then if again not getting then proper error message is displayed
-5. Data is basically the financial rules defined and put in the knowledge base which have been vectorized and stored in vector db and then answers are fetched by building index and properly searching through the vectorDB
+5. Data is basically the financial rules defined and put in the knowledge base which have been vectorized and stored in vector db and then answers are fetched by building index and properly searching through the vectorDB. In Module 3a, the model does not get to send an employee ID into the claims tool. The ID comes from the request , and the tool filters required stuff so only the current employee's claims are returned.
 6. 
 7. 
-8.
+8. In Module 3a I built the tool inside server file. I learnt how MCP tools work, how a no-input tool helps us keep employee data private, and then tested it using various employee records.
