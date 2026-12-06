@@ -102,3 +102,8 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Student said:** "ok move changes to FinnacleDesk as well"
 **Done:** Copied the identical changes to c:\Users\india\Workspaces\FinnacleDesk\finnacle_mcp_server\server.py. Verified all tests: pytest 7/7 passed, tools_check verified correct isolation for E017 and E012, check.py 8/8 passed (all environment setup complete in main project).
 **Decision:** Ready for Finish stage - staging files, audit completion, and commit.
+
+## Finish, 2026-12-06T05:27:55Z
+**Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date here and in FinnacleDesk. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message "Module 3a: the claims tool"."
+**Done:** Verified guide-state.md and audit.md are complete. Copied guide-docs to FinnacleDesk/guide-history/module-3a/. Staged all files with git add -A. Ran key check: no keys found (exit code 1, no matches). Staged 8 files: server.py and 7 guide-docs files. Committed with message "Module 3a: the claims tool" (commit 9562c82, 548 insertions).
+**Decision:** Module 3a complete.

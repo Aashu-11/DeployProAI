@@ -1,7 +1,7 @@
 # Guide State
 
 ## Current Stage
-Finish (Deploy)
+Complete
 
 ## Completed Stages
 - Start
@@ -9,6 +9,10 @@ Finish (Deploy)
 - Execution Plan (Discover)
 - Code Generation Plan (Build)
 - Code and Test Run (Build)
+- Finish (Deploy)
+
+## Next Stage
+Module 3b (the agent that decides when to call the claims tool)
 
 ## Next Stage
 User stories (skipped - not required for this module)
