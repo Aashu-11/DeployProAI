@@ -353,7 +353,7 @@ sequenceDiagram
     Inbox->>A: Validate token
     A->>K: Recompute HMAC-SHA256 signature
     A->>DB: Confirm stored expiry and current claim
-    A-->>Inbox: Show confirmation page; no write yet
+    A-->>Inbox: Show confirmation page without writing yet
     M->>Inbox: Press Confirm
     Inbox->>A: Submit token
     A->>DB: Conditional update only while status is manager_review
